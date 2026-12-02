@@ -5,6 +5,8 @@
 [![Framework: Scikit-Learn | TensorFlow | XGBoost | FastAPI](https://img.shields.io/badge/Frameworks-Scikit--Learn%20%7C%20TensorFlow%20%7C%20XGBoost%20%7C%20FastAPI-orange.svg)](#technology-stack)
 [![Explainability: SHAP | LIME | DiCE](https://img.shields.io/badge/Explainability-SHAP%20%7C%20LIME%20%7C%20DiCE-purple.svg)](#explainable-ai-framework)
 
+# Live :https://fintrustx-credit-risk-ai.onrender.com
+
 ---
 
 ## 📌 Executive Overview
