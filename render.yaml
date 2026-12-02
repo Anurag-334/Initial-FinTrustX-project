@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: fintrustx-credit-risk-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: FINTRUSTX_API_KEY
+        value: dev_api_key_123
+      - key: FEATURE_STORE_DB_PATH
+        value: data/feature_store.db
+      # Optional: set FEATURE_STORE_URL to a direct download link for feature_store.db (or .db.gz)
+      # - key: FEATURE_STORE_URL
+      #   sync: false

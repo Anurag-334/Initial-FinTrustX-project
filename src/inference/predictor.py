@@ -48,7 +48,14 @@ class Predictor:
             global tf
             if tf is None:
                 import tensorflow as tf
-            self.model = tf.keras.models.load_model(self.model_path)
+            try:
+                self.model = tf.keras.models.load_model(self.model_path)
+            except (TypeError, ModuleNotFoundError, ValueError) as exc:
+                logger.warning(
+                    "Standard Keras load_model failed (%s); retrying with compile=False.",
+                    exc,
+                )
+                self.model = tf.keras.models.load_model(self.model_path, compile=False)
         else:
             self.model = joblib.load(self.model_path)
 
@@ -158,43 +165,157 @@ class Predictor:
 
         return model_loaded and pipeline_loaded
 
-    def explain(self,data: pd.DataFrame,method: str = "shap",):
+    def _get_feature_names(self, num_features: int, data: pd.DataFrame | None = None) -> list[str]:
+        """Resolve feature names from the fitted pipeline or fallback indices."""
+        if self.pipeline is not None and hasattr(self.pipeline, "get_feature_names_out"):
+            try:
+                names = list(self.pipeline.get_feature_names_out())
+                if len(names) == num_features:
+                    return names
+            except Exception:
+                pass
+        if isinstance(data, pd.DataFrame) and len(data.columns) == num_features:
+            return list(data.columns)
+        return [f"feature_{idx}" for idx in range(num_features)]
+
+    def explain(
+        self,
+        data: pd.DataFrame,
+        method: str = "shap",
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """
         Generate explanation for a prediction.
 
         Parameters
         ----------
         data : pd.DataFrame
-        Input sample.
-
+            Input sample.
         method : str
-        Explainability method.
+            Explainability method ('shap', 'lime', 'dice', or 'integrated_gradients').
+        **kwargs : Any
+            Method-specific configuration (e.g., background_data, training_data,
+            dataframe, continuous_features, baseline, steps).
 
         Returns
         -------
-        Any
-        Explanation object.
+        dict[str, Any]
+            Structured explanation payload for the requested method.
         """
-
-        if method.lower() == "shap":
-            raise NotImplementedError(
-            "SHAP integration will be added later."
+        method_key = method.strip().lower()
+        X = self.preprocess(data)
+        feature_names = kwargs.pop("feature_names", None) or self._get_feature_names(
+            X.shape[1],
+            data=data,
         )
 
-        elif method.lower() == "lime":
-            raise NotImplementedError(
-            "LIME integration will be added later.")
+        if method_key == "shap":
+            from src.explainability.shap_explainer import SHAPExplainerFactory
 
-        elif method.lower() == "dice":
-            raise NotImplementedError(
-            "DiCE integration will be added later.")
+            background_data = kwargs.pop("background_data", None)
+            explainer = SHAPExplainerFactory.create(
+                self.model,
+                feature_names,
+                background_data=background_data,
+            )
+            shap_values = explainer.compute_shap_values(X)
+            return {
+                "method": "shap",
+                "explainer": type(explainer).__name__,
+                "shap_values": shap_values,
+                "feature_names": feature_names,
+            }
 
-        elif method.lower() == "integrated_gradients":
-            raise NotImplementedError(
-            "Integrated Gradients integration will be added later.")
+        if method_key == "lime":
+            from src.explainability.lime_explainer import LimeExplainer
 
-        else:
-            raise ValueError(
-            f"Unsupported explanation method: {method}")
+            training_data = kwargs.pop("training_data", None)
+            if training_data is None:
+                raise ValueError("training_data is required for LIME explanations.")
+            num_samples = kwargs.pop("num_samples", 100)
+            explainer = LimeExplainer(
+                self.model,
+                X_train=training_data,
+                feature_names=feature_names,
+                **kwargs,
+            )
+            explanation = explainer.explain_instance(X[0], num_samples=num_samples)
+            return {
+                "method": "lime",
+                "explanation": explanation,
+                "contributions": explainer.feature_importance(explanation),
+            }
+
+        if method_key == "dice":
+            from src.explainability.dice_explainer import DiceExplainer
+
+            reference_data = kwargs.pop("dataframe", kwargs.pop("reference_data", None))
+            if reference_data is None:
+                raise ValueError(
+                    "dataframe (or reference_data) containing the target column is required for DiCE explanations."
+                )
+            target_name = kwargs.pop("target_name", "TARGET")
+            continuous_features = kwargs.pop("continuous_features", None) or [
+                col for col in feature_names if col != target_name
+            ]
+            total_cfs = kwargs.pop("total_cfs", 3)
+            desired_class = kwargs.pop("desired_class", "opposite")
+            features_to_vary = kwargs.pop("features_to_vary", "all")
+            immutable_features = kwargs.pop("immutable_features", None)
+            permitted_range = kwargs.pop("permitted_range", None)
+
+            explainer = DiceExplainer(
+                model=self.model,
+                dataframe=reference_data,
+                continuous_features=continuous_features,
+                target_name=target_name,
+                **kwargs,
+            )
+            if immutable_features is not None or permitted_range is not None:
+                explainer.load_constraints(
+                    immutable_features=immutable_features,
+                    permitted_range=permitted_range,
+                )
+
+            query_df = pd.DataFrame(X[:1], columns=feature_names)
+            counterfactuals = explainer.generate_counterfactuals(
+                query_instance=query_df,
+                total_cfs=total_cfs,
+                desired_class=desired_class,
+                features_to_vary=features_to_vary,
+            )
+            return {
+                "method": "dice",
+                "counterfactuals": counterfactuals,
+                "summary": explainer.summary(counterfactuals),
+                "changes": explainer.extract_changes(counterfactuals, query_df),
+            }
+
+        if method_key in {"integrated_gradients", "ig"}:
+            from src.explainability.integrated_gradients import IntegratedGradientsExplainer
+
+            baseline = kwargs.pop("baseline", None)
+            steps = kwargs.pop("steps", 50)
+            target_class_idx = kwargs.pop("target_class_idx", None)
+
+            explainer = IntegratedGradientsExplainer(
+                model=self.model,
+                feature_names=feature_names,
+                **kwargs,
+            )
+            query_df = pd.DataFrame(X[:1], columns=feature_names)
+            attributions = explainer.explain(
+                input_data=query_df,
+                baseline=baseline,
+                steps=steps,
+                target_class_idx=target_class_idx,
+            )
+            return {
+                "method": "integrated_gradients",
+                "attributions": attributions,
+                "summary": explainer.summary(attributions),
+            }
+
+        raise ValueError(f"Unsupported explanation method: {method}")
         
 

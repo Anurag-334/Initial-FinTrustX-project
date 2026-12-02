@@ -1,0 +1,33 @@
+# Ignore local environments, git metadata, and heavy non-serving files
+.git/
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Raw/processed datasets and local DBs (use Render Disk or FEATURE_STORE_URL for feature_store.db)
+data/
+studies/
+notebooks/
+tests/
+mlruns/
+
+# Heavy non-API model artifacts
+models/*_baseline.*
+models/random_forest*
+models/decision_tree*
+models/catboost*
+models/neural_network*
+models/best_model*
+
+# Reports except model_comparison.csv
+reports/*
+!reports/model_comparison.csv
+
+# Docs and scratch scripts
+*.md
+*.bat
+fintrustx_final_eval.py

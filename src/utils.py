@@ -169,7 +169,14 @@ def load_dl_model(filepath):
     global tf
     if tf is None:
         import tensorflow as tf
-    return tf.keras.models.load_model(filepath)
+    try:
+        return tf.keras.models.load_model(filepath)
+    except (TypeError, ModuleNotFoundError, ValueError) as exc:
+        logger.warning(
+            "Standard Keras load_model failed (%s); retrying with compile=False.",
+            exc,
+        )
+        return tf.keras.models.load_model(filepath, compile=False)
 
 
 # ==========================================================

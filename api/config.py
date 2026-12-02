@@ -15,7 +15,7 @@ from typing import List
 from types import MappingProxyType
 
 # Dynamic Project Root Resolution
-def find_project_root(anchor_dirs=("src", "models", "data"), max_upward=4) -> Path:
+def find_project_root(anchor_dirs=("api", "models"), max_upward=4) -> Path:
     """Resolve project root dynamically from cwd or parent directories."""
     current = Path(__file__).resolve().parent
     for _ in range(max_upward):
@@ -50,8 +50,8 @@ API_DESCRIPTION = (
     "Loan Decision Intelligence, and Adverse Action Attribution."
 )
 
-# CORS Configuration - Supports Local Dev & Common Frontend Ports
-CORS_ORIGINS: List[str] = [
+# CORS Configuration - Supports Local Dev, Render URL & Optional Env Overrides
+_BASE_CORS_ORIGINS: List[str] = [
     "http://localhost",
     "http://localhost:3000",
     "http://localhost:5173",
@@ -66,6 +66,18 @@ CORS_ORIGINS: List[str] = [
     "http://127.0.0.1:8000",
     "http://127.0.0.1:8080",
 ]
+_EXTRA_CORS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+_RENDER_URL = os.getenv("RENDER_EXTERNAL_URL", "").strip()
+if _RENDER_URL:
+    _EXTRA_CORS.append(_RENDER_URL)
+
+CORS_ORIGINS: List[str] = list(dict.fromkeys([*_BASE_CORS_ORIGINS, *_EXTRA_CORS]))
+
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 # Risk Classification Thresholds (Configurable Application-Level Categorization)
 # Note: These are application decision tiers and do not replace official regulatory classifications.

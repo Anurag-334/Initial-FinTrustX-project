@@ -1,0 +1,5 @@
+counterfactual_id,feature,original_value,counterfactual_value,delta
+1,num__EXT_SOURCE_3,-1.6422663,1.10879266,
+1,cat__NAME_INCOME_TYPE_Unemployed,0.0,0.1,
+2,num__EXT_SOURCE_2,-2.6786668,1.0459687,
+3,num__EXT_SOURCE_2,-2.6786668,-0.2526022,

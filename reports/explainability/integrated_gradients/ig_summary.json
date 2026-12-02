@@ -1,0 +1,82 @@
+{
+    "method": "Integrated Gradients",
+    "total_features": 245,
+    "top_features": [
+        {
+            "Feature": "num__EXT_SOURCE_3",
+            "Importance": 0.20763647556304932,
+            "Abs_Importance": 0.20763647556304932
+        },
+        {
+            "Feature": "num__EXT_SOURCE_2",
+            "Importance": 0.166404590010643,
+            "Abs_Importance": 0.166404590010643
+        },
+        {
+            "Feature": "num__AMT_ANNUITY",
+            "Importance": 0.05414316803216934,
+            "Abs_Importance": 0.05414316803216934
+        },
+        {
+            "Feature": "cat__FLAG_OWN_CAR_Y",
+            "Importance": -0.04732080549001694,
+            "Abs_Importance": 0.04732080549001694
+        },
+        {
+            "Feature": "num__REG_CITY_NOT_LIVE_CITY",
+            "Importance": 0.03994525969028473,
+            "Abs_Importance": 0.03994525969028473
+        },
+        {
+            "Feature": "num__REGION_RATING_CLIENT_W_CITY",
+            "Importance": 0.03796512261033058,
+            "Abs_Importance": 0.03796512261033058
+        },
+        {
+            "Feature": "cat__CODE_GENDER_M",
+            "Importance": 0.029115106910467148,
+            "Abs_Importance": 0.029115106910467148
+        },
+        {
+            "Feature": "num__COMMONAREA_MODE",
+            "Importance": 0.024145573377609253,
+            "Abs_Importance": 0.024145573377609253
+        },
+        {
+            "Feature": "num__AMT_GOODS_PRICE",
+            "Importance": -0.024013344198465347,
+            "Abs_Importance": 0.024013344198465347
+        },
+        {
+            "Feature": "cat__HOUSETYPE_MODE_block of flats",
+            "Importance": -0.023775672540068626,
+            "Abs_Importance": 0.023775672540068626
+        },
+        {
+            "Feature": "cat__EMERGENCYSTATE_MODE_No",
+            "Importance": -0.022139500826597214,
+            "Abs_Importance": 0.022139500826597214
+        },
+        {
+            "Feature": "num__COMMONAREA_MEDI",
+            "Importance": 0.021998073905706406,
+            "Abs_Importance": 0.021998073905706406
+        },
+        {
+            "Feature": "num__NONLIVINGAREA_MEDI",
+            "Importance": 0.02068566530942917,
+            "Abs_Importance": 0.02068566530942917
+        },
+        {
+            "Feature": "cat__NAME_CONTRACT_TYPE_Cash loans",
+            "Importance": -0.019180066883563995,
+            "Abs_Importance": 0.019180066883563995
+        },
+        {
+            "Feature": "num__AMT_CREDIT",
+            "Importance": 0.018161101266741753,
+            "Abs_Importance": 0.018161101266741753
+        }
+    ],
+    "predicted_probability": 0.872431
+}

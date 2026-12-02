@@ -30,16 +30,16 @@
 
 - [x] SHAP
 - [x] LIME
-- [ ] DiCE
-- [ ] Integrated Gradients
+- [x] DiCE
+- [x] Integrated Gradients
 
 ## Reports
 
-- [ ] Report Generator
+- [x] Report Generator
 
 ## Inference
 
-- [ ] Predictor
+- [x] Predictor
 - [ ] Inference Pipeline
 
 ## Frontend

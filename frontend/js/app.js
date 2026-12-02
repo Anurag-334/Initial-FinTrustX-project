@@ -7,8 +7,12 @@
  */
 
 // Central API Base URL Configuration
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-  ? "http://127.0.0.1:8000" 
+// Uses http://127.0.0.1:8000 when served from a separate local static dev port (e.g. 5500),
+// and window.location.origin when served directly by FastAPI (locally or on Render).
+const _STATIC_DEV_PORTS = new Set(["3000", "5173", "5500", "5501", "8080"]);
+const _IS_LOCALHOST = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+const API_BASE_URL = (_IS_LOCALHOST && _STATIC_DEV_PORTS.has(window.location.port))
+  ? "http://127.0.0.1:8000"
   : (window.location.origin || "http://127.0.0.1:8000");
 
 // API Key for Security

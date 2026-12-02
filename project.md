@@ -591,16 +591,17 @@ Evaluated on **61,503 held-out test applicants** (341 features, ~4,965 actual de
 - [x] Evaluation engine with 11 metrics + business KPIs
 - [x] SHAP explainability (Tree, Deep, Kernel + Factory)
 - [x] LIME explainability
+- [x] DiCE counterfactual explanations (`DiceExplainer` + `scripts/generate_xai_reports.py` + `Predictor.explain()`)
+- [x] Integrated Gradients (`IntegratedGradientsExplainer` + `scripts/generate_xai_reports.py` + `Predictor.explain()`)
+- [x] Report Generator (`ReportGenerator` wired into `scripts/generate_xai_reports.py` and notebooks)
+- [x] `Predictor.explain()` wired to SHAP, LIME, DiCE, and Integrated Gradients
 - [x] FastAPI REST API with 6 endpoints
 - [x] API test suite (health, model loading, prediction, batch, explanation, validation)
 - [x] SQLite Offline-to-Online Feature Store for real-time historical data lookup
 - [x] Frontend dashboard (HTML/CSS/JS) with Applicant ID lookup
 
 ### ⚠️ In Progress / Partially Done
-- [ ] DiCE counterfactual explanations (code exists but not integrated into pipeline)
-- [ ] Integrated Gradients (code exists but not integrated into pipeline)
-- [ ] Report Generator (class exists but not wired into workflow)
-- [ ] `Predictor.explain()` stubs → need to wire to explainability modules
+- [ ] Root `tests/` directory (added `tests/test_explainability_dice_ig.py`; legacy challenger tests need alignment with 341-feature schema)
 
 ### ❌ Not Started
 - [ ] Root `tests/` directory (empty — tests only in `api/tests/`)

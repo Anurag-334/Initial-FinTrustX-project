@@ -15,7 +15,8 @@ from typing import Dict, Any, Optional
 
 from fastapi import FastAPI, Depends, Query, HTTPException, status, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 
 from api.config import (
@@ -24,6 +25,7 @@ from api.config import (
     API_DESCRIPTION,
     CORS_ORIGINS,
     DEFAULT_CLASSIFICATION_THRESHOLD,
+    FRONTEND_DIR,
 )
 from api.schemas import (
     CreditRiskRequest,
@@ -165,6 +167,14 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
+# Mount static frontend assets when available (enables single-origin deployment on Render)
+_FRONTEND_INDEX = FRONTEND_DIR / "index.html"
+if (FRONTEND_DIR / "css").is_dir():
+    app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="frontend-css")
+if (FRONTEND_DIR / "js").is_dir():
+    app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="frontend-js")
+
+
 # =========================================================
 # API Endpoints
 # =========================================================
@@ -172,20 +182,37 @@ async def global_exception_handler(request: Request, exc: Exception):
 @app.get(
     "/",
     tags=["General"],
-    summary="API Root Information",
-    response_model=Dict[str, Any]
+    summary="FinTrustX Dashboard / API Root Information",
+    response_model=None,
 )
-async def root():
-    """Returns general service information and navigation links."""
+async def root(request: Request):
+    """Serve the FinTrustX dashboard to browsers and JSON metadata to API clients."""
+    accept = request.headers.get("accept", "").lower()
+    if "text/html" in accept and _FRONTEND_INDEX.is_file():
+        return FileResponse(_FRONTEND_INDEX)
     return {
         "service": API_TITLE,
         "version": API_VERSION,
         "status": "online",
         "documentation": "/docs",
+        "dashboard": "/dashboard",
         "health_check": "/health",
         "model_info": "/model-info",
         "description": "FinTrustX Explainable AI platform for credit risk assessment."
     }
+
+
+@app.get(
+    "/dashboard",
+    tags=["General"],
+    summary="FinTrustX Web Dashboard",
+    include_in_schema=False,
+)
+async def dashboard():
+    """Serve the FinTrustX web dashboard."""
+    if not _FRONTEND_INDEX.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Frontend dashboard not found.")
+    return FileResponse(_FRONTEND_INDEX)
 
 
 @app.get(
